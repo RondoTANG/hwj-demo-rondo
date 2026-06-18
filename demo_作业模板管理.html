@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>护卫军后台 - 作业模板管理</title>
+    <link rel="stylesheet" href="./demo_assets/css/style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">护卫军运营后台</div>
+        <div class="sidebar-nav">
+            <a href="demo_作业模板管理.html" class="nav-item active">作业模板管理</a>
+            <a href="demo_作业列表.html" class="nav-item">作业列表</a>
+            <a href="demo_新建作业.html" class="nav-item">新建作业</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="topbar">
+            作业模板管理
+        </div>
+
+        <div class="content-wrapper">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">系统内各小类默认配置模板</div>
+                    <!-- 跳转到新建作业，带上 template 参数 -->
+                    <button class="btn btn-primary" onclick="window.location.href='demo_新建作业.html?mode=template'">+ 新增模板</button>
+                </div>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>模板ID</th>
+                            <th>模板名称</th>
+                            <th>适用大类</th>
+                            <th>适用小类</th>
+                            <th>创建人</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TPL-001</td>
+                            <td>标准点赞互动模板</td>
+                            <td>互动作业</td>
+                            <td>点赞帖子类</td>
+                            <td>运营-张三</td>
+                            <td>2026-06-15</td>
+                            <td>
+                                <a class="action-link">查看</a>
+                                <a class="action-link">编辑</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>TPL-002</td>
+                            <td>直播类基础配置</td>
+                            <td>其他作业</td>
+                            <td>直播类</td>
+                            <td>系统默认</td>
+                            <td>2026-06-14</td>
+                            <td>
+                                <a class="action-link">查看</a>
+                                <a class="action-link">编辑</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="./demo_assets/js/common.js"></script>
+</body>
+</html>

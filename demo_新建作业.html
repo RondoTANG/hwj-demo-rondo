@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>护卫军后台 - 新建/编辑作业</title>
+    <link rel="stylesheet" href="./demo_assets/css/style.css">
+    <style>
+        /* 步骤条样式 */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px 32px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #999;
+            font-weight: 500;
+        }
+        .step.active {
+            color: var(--primary-color);
+        }
+        .step.completed {
+            color: #1E8E3E;
+        }
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .step.active .step-circle {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        .step.completed .step-circle {
+            background: #1E8E3E;
+            color: #fff;
+        }
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: #eee;
+            margin: 0 16px;
+        }
+        .step.completed + .step-line {
+            background: #1E8E3E;
+        }
+
+        /* 隐藏非当前步骤的内容 */
+        .step-content {
+            display: none;
+        }
+        .step-content.active {
+            display: block;
+        }
+
+        .form-section {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 24px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+        .form-section-header {
+            background-color: #f8f9fa;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .form-section-body { padding: 20px; }
+        .sub-section { margin-bottom: 24px; }
+        .sub-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-left: 8px;
+            border-left: 4px solid var(--primary-color);
+            color: #333;
+        }
+        .form-row { display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 250px; margin-bottom: 0; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 13px; color: #555; }
+        .highlight-change { animation: highlightFade 2.5s; }
+        @keyframes highlightFade {
+            0% { background-color: #fff3cd; border-color: #ffeeba; box-shadow: 0 0 8px rgba(255,193,7,0.5); }
+            100% { background-color: #fff; border-color: var(--border-color); box-shadow: none; }
+        }
+        .switch-inline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; }
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">护卫军运营后台</div>
+        <div class="sidebar-nav">
+            <a href="demo_作业模板管理.html" class="nav-item">作业模板管理</a>
+            <a href="demo_作业列表.html" class="nav-item">作业列表</a>
+            <a href="demo_新建作业.html" class="nav-item active" id="nav-new-task">新建作业</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar" id="page-topbar">新建作业</div>
+
+        <div class="content-wrapper">
+            <!-- 步骤条 -->
+            <div class="stepper" id="stepper">
+                <div class="step active" id="step-indicator-1">
+                    <div class="step-circle">1</div>
+                    <span>基础信息配置</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" id="step-indicator-2">
+                    <div class="step-circle">2</div>
+                    <span>转发互动平台设置</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" id="step-indicator-3">
+                    <div class="step-circle">3</div>
+                    <span>奖励配置</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" id="step-indicator-4">
+                    <div class="step-circle">4</div>
+                    <span>审核配置</span>
+                </div>
+            </div>
+
+            <div class="card" style="background: transparent; box-shadow: none; padding: 0;">
+                
+                <!-- 第一步：基础信息配置 -->
+                <div class="step-content active" id="step-content-1">
+                    <div class="form-section">
+                        <div class="form-section-header">1. 基础信息配置</div>
+                        <div class="form-section-body">
+                            
+                            <div class="sub-section">
+                                <div class="sub-section-title">基本信息</div>
+                                <div class="grid-layout">
+                                    <div class="form-group">
+                                        <label class="form-label">作业平台 <span style="color:red">*</span></label>
+                                        <select class="form-control" id="platformSelect" onchange="handlePlatformChange()">
+                                            <option value="">请先选择作业平台</option>
+                                            <option value="微信视频号">微信视频号</option>
+                                            <option value="微信公众号">微信公众号</option>
+                                            <option value="抖音">抖音</option>
+                                            <option value="快手">快手</option>
+                                            <option value="微博">微博</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">作业大类 <span style="color:red">*</span></label>
+                                        <select class="form-control" id="mainCategorySelect" onchange="handleMainCategoryChange()">
+                                            <option value="">请先选择大类</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">所属小类 (切换触发联动) <span style="color:red">*</span></label>
+                                        <select class="form-control" id="subCategorySelect" onchange="handleCategoryChange()">
+                                            <option value="">请先选择小类</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">作业总量 (个) <span style="color:red">*</span></label>
+                                        <input type="number" class="form-control" placeholder="设置最大目标数">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">作业封面 <span style="color:red">*</span></label>
+                                        <input type="file" class="form-control">
+                                    </div>
+                                    <div class="form-group" style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                                        <label class="switch-inline"><input type="checkbox"> 计入排行榜统计</label>
+                                        <label class="switch-inline"><input type="checkbox"> 紧急作业置顶 (首页优先展示)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">作业推送</div>
+                                <div class="grid-layout">
+                                    <div class="form-group">
+                                        <label class="form-label">推送方式</label>
+                                        <select class="form-control"><option>全量推送</option><option>标签推送</option></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">选择人群包 / 标签 / 党委</label>
+                                        <input type="text" class="form-control" placeholder="点击选择...">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">执行时间</label>
+                                        <input type="text" class="form-control" placeholder="YYYY-MM-DD ~ YYYY-MM-DD">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">作业素材</div>
+                                <div class="form-group" style="max-width: 50%;">
+                                    <label class="form-label">千人千面素材库 / AI混剪上传素材</label>
+                                    <input type="file" class="form-control" multiple>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">作业要求和积分规则 (高频复用区)</div>
+                                <div class="form-group">
+                                    <label class="form-label">要求与规则说明</label>
+                                    <textarea class="form-control" id="requirementInput" rows="4">【运营重复制预设要求】请根据品牌要求进行点赞互动，不要发布违规言论。</textarea>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">弹窗广告推送</div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="switch-inline"><input type="checkbox"> 使用预约额度（保证消息触达）</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" placeholder="弹窗推送预约时间">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二步：转发互动平台设置 -->
+                <div class="step-content" id="step-content-2">
+                    <div class="form-section">
+                        <div class="form-section-header">2. 转发互动平台设置</div>
+                        <div class="form-section-body">
+                            
+                            <div class="sub-section">
+                                <div class="sub-section-title">平台内容设置</div>
+                                <div class="grid-layout">
+                                    <div class="form-group">
+                                        <label class="form-label">外部文章链接</label>
+                                        <input type="text" class="form-control" placeholder="http://...">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">视频号ID / 分享二维码</label>
+                                        <input type="text" class="form-control" placeholder="输入ID或上传二维码">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">视频素材附件</label>
+                                        <input type="file" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">直播作业提醒 <span style="font-weight:normal;color:#999;font-size:12px;">(仅直播类作业生效)</span></div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">推送时间配置</label>
+                                        <input type="text" class="form-control" placeholder="设置具体推送时间点">
+                                    </div>
+                                    <div class="form-group" style="display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                                        <label class="switch-inline"><input type="checkbox"> 开播前15分钟提醒</label>
+                                        <label class="switch-inline"><input type="checkbox"> 直播到期提醒</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">AI辅助工具</div>
+                                <div class="grid-layout">
+                                    <div class="form-group">
+                                        <label class="form-label">原文内容分类</label>
+                                        <select class="form-control"><option>产品介绍</option><option>活动通告</option><option>用户口碑</option></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">AI生成的评论风格</label>
+                                        <select class="form-control">
+                                            <option>真诚夸夸</option>
+                                            <option>理性分析</option>
+                                            <option>幽默吐槽</option>
+                                            <option>人间清醒</option>
+                                            <option>犀利点评</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">生成条数</label>
+                                        <input type="number" class="form-control" value="10">
+                                    </div>
+                                    <div class="form-group" style="grid-column: span 3;">
+                                        <label class="form-label">AI原文智能总结</label>
+                                        <textarea class="form-control" rows="2" placeholder="填写给AI总结的指导词..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三步：奖励配置 -->
+                <div class="step-content" id="step-content-3">
+                    <div class="form-section">
+                        <div class="form-section-header">3. 奖励配置</div>
+                        <div class="form-section-body">
+                            
+                            <div class="sub-section">
+                                <div class="sub-section-title">整体奖励设置</div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">总积分预算池</label>
+                                        <input type="number" class="form-control" placeholder="设置本次作业总消耗上限">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">基础奖励积分</div>
+                                <div class="grid-layout">
+                                    <div class="form-group">
+                                        <label class="form-label">普通奖励额度</label>
+                                        <input type="number" class="form-control" id="basePointInput" value="100">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">图片类型奖励模式</label>
+                                        <select class="form-control"><option>固定统一奖励</option><option>按图片上传数量奖励</option></select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">额外奖励积分</div>
+                                <div class="form-row">
+                                    <label class="switch-inline"><input type="checkbox"> 开启额外奖励池</label>
+                                    <input type="number" class="form-control" placeholder="设置额外奖励上限分值" style="width: 200px; margin-left: 16px;">
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">效果奖励积分阶梯</div>
+                                <div style="background: #f9f9f9; padding: 16px; border: 1px dashed #ccc; border-radius: 4px;">
+                                    <div class="form-row" style="align-items: center; margin-bottom: 8px;">
+                                        <select class="form-control" style="width:120px;"><option>阅读数</option><option>点赞数</option><option>评论数</option><option>转发数</option></select>
+                                        <span>每</span>
+                                        <input type="number" class="form-control" style="width:80px;" value="10">
+                                        <span>个，获得积分</span>
+                                        <input type="number" class="form-control" style="width:80px;" value="2">
+                                        <span style="margin-left:24px;">上限分值:</span>
+                                        <input type="number" class="form-control" style="width:100px;" value="50">
+                                        <button class="btn btn-default" style="margin-left: auto;">+ 添加阶梯规则</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第四步：审核配置 -->
+                <div class="step-content" id="step-content-4">
+                    <div class="form-section">
+                        <div class="form-section-header">4. 审核配置</div>
+                        <div class="form-section-body">
+                            
+                            <div class="sub-section">
+                                <div class="sub-section-title">基础审核设置</div>
+                                <div class="grid-layout">
+                                    <div class="form-group">
+                                        <label class="form-label">审核方式</label>
+                                        <select class="form-control"><option>系统智能审核</option><option>人工审核</option></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">申诉周期 (天)</label>
+                                        <input type="number" class="form-control" value="3">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">初审风控规则</div>
+                                <div class="grid-layout">
+                                    <div class="form-group" style="display:flex; align-items:center;">
+                                        <label class="switch-inline"><input type="checkbox" checked> 开启违禁词全局过滤</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">最少评论字数限制</label>
+                                        <input type="number" class="form-control" placeholder="0 表示不限制">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">最少文章字数限制</label>
+                                        <input type="number" class="form-control" placeholder="0 表示不限制">
+                                    </div>
+                                    <div class="form-group" style="grid-column: span 3;">
+                                        <label class="form-label">关键词及筛选逻辑 (包含/不包含)</label>
+                                        <input type="text" class="form-control" placeholder="输入需检测的关键词，用逗号隔开">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">AI智能化审核</div>
+                                <div class="grid-layout">
+                                    <div class="form-group" style="grid-column: span 3;">
+                                        <label class="form-label">AI审核通过逻辑</label>
+                                        <select class="form-control" style="width: 300px;"><option>满足以下全部规则</option><option>满足以下任意一条规则</option></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">AI审核规则一</label>
+                                        <textarea class="form-control" rows="2" placeholder="例如：图片中是否包含产品Logo"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">AI审核规则二</label>
+                                        <textarea class="form-control" rows="2" placeholder="例如：文案是否提及指定活动语"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">期望AI判定的标准答案</label>
+                                        <textarea class="form-control" rows="2" placeholder="定义AI校验的基准..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sub-section">
+                                <div class="sub-section-title">额外奖励复审控制</div>
+                                <div class="form-row">
+                                    <div class="form-group" style="max-width: 200px;">
+                                        <label class="switch-inline"><input type="checkbox"> 开启二次人工抽审</label>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" placeholder="奖励发放最高比例限制 (如 20%)" style="width: 250px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 动态底部按钮区域 -->
+                <div style="text-align: right; margin-bottom: 40px; padding-top: 16px; border-top: 1px solid #eee;" id="wizard-footer">
+                    <button class="btn btn-default" style="margin-right: 12px; min-width:100px;" onclick="window.location.href='demo_作业列表.html'">取 消</button>
+                    <button class="btn btn-default" style="margin-right: 12px; min-width:100px; display:none;" id="btn-prev" onclick="prevStep()">上一步</button>
+                    <button class="btn btn-default" style="margin-right: 12px; min-width:100px;" id="btn-draft">保存为草稿</button>
+                    <button class="btn btn-primary" id="btn-next" style="min-width:120px;" onclick="nextStep()">下一步</button>
+                    <button class="btn btn-primary" id="btn-submit" style="min-width:120px; display:none;" onclick="alert('保存并发布成功')">保存并发布</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 切换小类 模板覆盖弹窗 -->
+    <div class="modal-overlay" id="templateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">应用小类预设模板？</div>
+                <div class="modal-close" onclick="cancelTemplate()">&times;</div>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 14px;">
+                    系统检测到您将小类切换为 <strong id="newCategoryName" style="color:var(--text-primary);"></strong>。系统已维护了该小类的默认模板，是否将以下模块替换为模板数据？
+                </p>
+                <div style="background: #f9fafb; padding: 12px; border-radius: 4px; border: 1px solid #eee;">
+                    <label class="switch-inline" style="font-weight: 500; margin-bottom: 8px;">
+                        <input type="checkbox" id="applyReq" checked> 1. 基础配置 > 作业要求和规则
+                    </label>
+                    <label class="switch-inline" style="font-weight: 500; margin-bottom: 8px;">
+                        <input type="checkbox" id="applyAi" checked> 2. 平台设置 > AI辅助评论风格
+                    </label>
+                    <label class="switch-inline" style="font-weight: 500;">
+                        <input type="checkbox" id="applyPts" checked> 3. 奖励配置 > 基础/效果奖励积分
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="cancelTemplate()">取消 (保持现状)</button>
+                <button class="btn btn-primary" onclick="confirmTemplate()">确认覆盖</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./demo_assets/js/common.js"></script>
+    <script>
+        // --- 步骤条逻辑 ---
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function updateStepperUI() {
+            // 更新导航指示器
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepInd = document.getElementById('step-indicator-' + i);
+                if (i < currentStep) {
+                    stepInd.className = 'step completed';
+                } else if (i === currentStep) {
+                    stepInd.className = 'step active';
+                } else {
+                    stepInd.className = 'step';
+                }
+                // 更新内容显示
+                const stepContent = document.getElementById('step-content-' + i);
+                if (i === currentStep) {
+                    stepContent.classList.add('active');
+                } else {
+                    stepContent.classList.remove('active');
+                }
+            }
+
+            // 更新底部按钮
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnDraft = document.getElementById('btn-draft');
+
+            if (currentStep === 1) {
+                btnPrev.style.display = 'none';
+            } else {
+                btnPrev.style.display = 'inline-block';
+            }
+
+            if (currentStep === totalSteps) {
+                btnNext.style.display = 'none';
+                btnSubmit.style.display = 'inline-block';
+            } else {
+                btnNext.style.display = 'inline-block';
+                btnSubmit.style.display = 'none';
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepperUI();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepperUI();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // --- 模板与级联联动逻辑 ---
+        let pendingCategory = '';
+        
+        // 模拟平台驱动大类和小类的数据
+        const categoryData = {
+            '微信视频号': {
+                '互动作业': ['点赞帖子类', '直播类', '视频评论类'],
+                '原创作业': ['视频混剪', '素人原创']
+            },
+            '微信公众号': {
+                '互动作业': ['微信转发类', '阅读在看'],
+                '其它作业': ['引流任务']
+            },
+            '抖音': {
+                '互动作业': ['点赞帖子类', '直播类'],
+                '原创作业': ['视频混剪']
+            }
+        };
+
+        function handlePlatformChange() {
+            const platform = document.getElementById('platformSelect').value;
+            const mainSel = document.getElementById('mainCategorySelect');
+            const subSel = document.getElementById('subCategorySelect');
+            
+            mainSel.innerHTML = '<option value="">请选择大类</option>';
+            subSel.innerHTML = '<option value="">请先选择小类</option>';
+            
+            if (platform && categoryData[platform]) {
+                Object.keys(categoryData[platform]).forEach(mainCat => {
+                    const opt = document.createElement('option');
+                    opt.value = mainCat;
+                    opt.innerText = mainCat;
+                    mainSel.appendChild(opt);
+                });
+            }
+            triggerHighlight(mainSel);
+        }
+
+        function handleMainCategoryChange() {
+            const platform = document.getElementById('platformSelect').value;
+            const mainCat = document.getElementById('mainCategorySelect').value;
+            const subSel = document.getElementById('subCategorySelect');
+            
+            subSel.innerHTML = '<option value="">请选择小类</option>';
+            
+            if (platform && mainCat && categoryData[platform][mainCat]) {
+                categoryData[platform][mainCat].forEach(subCat => {
+                    const opt = document.createElement('option');
+                    opt.value = subCat;
+                    opt.innerText = subCat;
+                    subSel.appendChild(opt);
+                });
+            }
+            triggerHighlight(subSel);
+        }
+
+        function handleCategoryChange() {
+            const select = document.getElementById('subCategorySelect');
+            if(!select.value) return;
+            pendingCategory = select.value;
+            document.getElementById('newCategoryName').innerText = `【${pendingCategory}】`;
+            openModal('templateModal');
+        }
+
+        function cancelTemplate() {
+            closeModal('templateModal');
+        }
+
+        function confirmTemplate() {
+            closeModal('templateModal');
+            
+            if (document.getElementById('applyReq').checked) {
+                const reqInput = document.getElementById('requirementInput');
+                reqInput.value = `【系统模板覆盖成功】这是专属于 ${pendingCategory} 的作业要求模板：\n1. 请在页面保持活跃\n2. 截取有效画面上传...`;
+                triggerHighlight(reqInput);
+            }
+
+            if (document.getElementById('applyPts').checked) {
+                const ptInput = document.getElementById('basePointInput');
+                ptInput.value = pendingCategory === '直播类' ? '500' : '300';
+                triggerHighlight(ptInput);
+            }
+        }
+        
+        function triggerHighlight(el) {
+            el.classList.remove('highlight-change');
+            void el.offsetWidth;
+            el.classList.add('highlight-change');
+        }
+        
+        // --- 页面初始化逻辑 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStepperUI(); // 初始渲染第一步
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const topbar = document.getElementById('page-topbar');
+            const submitBtn = document.getElementById('btn-submit');
+            const navItem = document.getElementById('nav-new-task');
+
+            if(urlParams.get('mode') === 'template') {
+                topbar.innerText = '新增作业模板 (系统预设配置)';
+                submitBtn.innerText = '保存为全局模板';
+                navItem.innerText = '新增作业模板';
+                navItem.classList.add('active');
+            } else if (urlParams.get('mode') === 'copy') {
+                topbar.innerText = '新建作业 (由旧作业部分复制而来)';
+                document.getElementById('requirementInput').value = "【继承自原作业】这是旧作业的文本要求内容，已为您复制过来...";
+                triggerHighlight(document.getElementById('requirementInput'));
+            }
+        });
+    </script>
+</body>
+</html>
